@@ -1,0 +1,62 @@
+version: 2.1
+
+orbs:
+  node: circleci/node@5.1.0
+
+jobs:
+  build-android:
+    docker:
+      - image: cimg/node:18.17
+    resource_class: large
+    
+    steps:
+      - checkout
+      
+      - run:
+          name: Instalar Yarn
+          command: npm install -g yarn
+      
+      - run:
+          name: Ir para pasta do projeto
+          command: cd react_native_space
+      
+      - restore_cache:
+          keys:
+            - yarn-v1-{{ checksum "react_native_space/yarn.lock" }}
+            - yarn-v1-
+      
+      - run:
+          name: Instalar dependências
+          command: |
+            cd react_native_space
+            yarn install --frozen-lockfile
+      
+      - save_cache:
+          key: yarn-v1-{{ checksum "react_native_space/yarn.lock" }}
+          paths:
+            - react_native_space/node_modules
+      
+      - run:
+          name: Instalar EAS CLI
+          command: npm install -g eas-cli
+      
+      - run:
+          name: Fazer login no Expo
+          command: |
+            cd react_native_space
+            echo $EXPO_TOKEN | eas login --non-interactive
+      
+      - run:
+          name: Build APK
+          command: |
+            cd react_native_space
+            eas build --platform android --profile preview --non-interactive --no-wait
+      
+      - store_artifacts:
+          path: react_native_space/build-.apk
+          destination: app.apk
+
+workflows:
+  build-deploy:
+    jobs:
+      - build-android
