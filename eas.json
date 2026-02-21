@@ -1,0 +1,45 @@
+{
+  "cli": {
+    "version": ">= 16.28.0",
+    "appVersionSource": "remote",
+    "promptToConfigurePushNotifications": false
+  },
+  "build": {
+    "base": {
+      "corepack": true,
+      "android": {
+        "credentialsSource": "local",
+        "resourceClass": "large"
+      }
+    },
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "extends": "base"
+    },
+    "preview": {
+      "distribution": "internal",
+      "extends": "base",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://116c02b113.na102.preview.abacusai.app"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "ios": {
+        "distribution": "store",
+        "autoIncrement": true
+      },
+      "extends": "base",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://116c02b113.na102.preview.abacusai.app"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
